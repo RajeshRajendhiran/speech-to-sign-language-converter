@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Sign Language</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Global Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Body Styles */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc); /* Purple to Blue Gradient */
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;  /* Ensures full page height */
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px 40px;
+      align-items: center;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      z-index: 10; /* Keeps navbar on top */
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      margin: 0 20px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .navbar a:hover {
+      color: #ffdd00;
+    }
+
+    /* Container (Main Content Area) */
+    .container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh - 120px); /* Makes sure there's space for the navbar */
+      text-align: center;
+      padding: 30px;
+      flex: 1;  /* Allows content to take up remaining space */
+    }
+
+    /* Heading */
+    h1 {
+      font-size: 40px;
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Buttons */
+    .submit-btn {
+      padding: 16px 40px;
+      margin: 20px;
+      border: none;
+      border-radius: 30px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .submit-btn {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Input field */
+    input[type="text"] {
+      padding: 10px;
+      margin-top: 20px;
+      font-size: 18px;
+      width: 80%;
+      max-width: 600px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    /* Transcript */
+    #transcript {
+      font-size: 20px;
+      color: #fff;
+      margin-top: 20px;
+    }
+
+    /* Video Player */
+    video {
+      width: 80%;
+      max-width: 600px;
+      border-radius: 12px;
+      margin-top: 30px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      padding: 20px;
+      background-color: #2c3e50;
+      text-align: center;
+      color: #ecf0f1;
+      width: 100%;
+      margin-top: auto; /* Ensure it stays at the bottom of the page */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div>
+      <a href="/">Home</a>
+
+      <a href="/">Speech to Sign Language</a> <!-- Link to Speech       to Sign -->
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </div>
+    <div>
+      <span>Welcome, {{ username }}</span>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>✍️ Text to Sign Language</h1>
+
+    <input type="text" id="textInput" placeholder="Enter text here" />
+    <button class="submit-btn" onclick="convertTextToSign()">Convert to Sign Language</button>
+
+    <div id="transcript">Waiting for input...</div>
+
+    <video id="videoPlayer" width="640" height="360" controls></video>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Text to Sign Language. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const videoPlayer = document.getElementById("videoPlayer");
+
+    function convertTextToSign() {
+      const text = document.getElementById("textInput").value.trim();
+
+      if (!text) {
+        alert("Please enter some text.");
+        return;
+      }
+
+      document.getElementById("transcript").innerText = 'Converting: ' + text;
+
+      playFromText(text);
+    }
+
+    function playFromText(text) {
+      const words = text.split(/\s+/);
+      let index = 0;
+
+      function playNext() {
+        if (index >= words.length) return;
+
+        const word = words[index];
+        const formattedWord = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+        const wordPath = `/static/videos/${formattedWord}.mp4`;
+
+        if (fileExists(wordPath)) {
+          playVideo(wordPath, 1.0, () => {
+            index++;
+            playNext();
+          });
+        } else {
+          playLetters(word, () => {
+            index++;
+            playNext();
+          });
+        }
+      }
+
+      playNext();
+    }
+
+    function playLetters(word, callback) {
+      const letters = word.toUpperCase().replace(/[^A-Z]/g, '').split('');
+      let index = 0;
+
+      function playNextLetter() {
+        if (index >= letters.length) {
+          callback();
+          return;
+        }
+
+        const letter = letters[index];
+        const path = `/static/videos/${letter}.mp4`;
+
+        if (fileExists(path)) {
+          playVideo(path, 2.0, () => {
+            index++;
+            playNextLetter();
+          });
+        } else {
+          index++;
+          playNextLetter();
+        }
+      }
+
+      playNextLetter();
+    }
+
+    function playVideo(src, speed, onEnd) {
+      videoPlayer.src = src;
+      videoPlayer.playbackRate = speed;
+      videoPlayer.load();
+      videoPlayer.play();
+      videoPlayer.onended = onEnd || null;
+    }
+
+    function fileExists(url) {
+      const xhr = new XMLHttpRequest();
+      xhr.open('HEAD', url, false);
+      xhr.send();
+      return xhr.status === 200;
+    }
+  </script>
+
+</body>
+</html>
